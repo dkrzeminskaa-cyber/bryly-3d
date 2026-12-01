@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Bryły – przekątne i przekroje</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
@@ -78,8 +78,10 @@ details.ag summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:14.5px
 .ovbox p{margin:0;font-size:14px;color:#5d6670}
 .ovbox .btns{display:flex;gap:8px;flex-wrap:wrap}
 .ovbox button{background:#fff;color:#1c1f23;border-color:#d5d9de}
+@media(max-width:600px){body{overflow:hidden}.app{grid-template-columns:minmax(150px,46%) minmax(0,1fr);height:100vh;height:100dvh}.side{padding:8px 8px 40px;font-size:13.5px}.side h1{font-size:15px;margin-bottom:8px}.side h2{font-size:12.5px;margin:12px 0 5px}.side .row2{grid-template-columns:1fr}.side button{font-size:13px;min-height:34px;padding:4px 6px}.side select{font-size:14px;min-height:34px;padding:4px 6px}.dim{grid-template-columns:30px minmax(0,1fr) 50px;gap:4px}.dim i{font-size:15px}.dim input[type=text]{min-height:34px;padding:4px 5px}.giv{grid-template-columns:1fr}.lbl{font-size:12px}.chk{font-size:13px}.props{grid-template-columns:1fr;gap:0 0}.props b{margin-bottom:5px}.alist li{grid-template-columns:1fr}.av{justify-content:flex-start}.list li{font-size:13px}.gmsg{font-size:12px}.vbar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;pointer-events:auto;scrollbar-width:none}.vbar::-webkit-scrollbar{display:none}.vbar button{flex:none}.hint{display:none;font-size:12px;padding:4px 7px;bottom:6px;left:6px;right:6px}.hint.warn{display:block}}
 @media(max-width:600px){.vbar{top:6px;left:6px;right:6px;gap:4px}.vbar button{font-size:13px;padding:3px 8px;min-height:32px}.vbar .gap{display:none}#fs{display:none}.hint{font-size:13px;bottom:8px;left:8px;padding:5px 8px}}
-@media(max-width:760px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}.stage{order:-1;height:64vh;height:64dvh}.side{border-right:0;border-top:1px solid var(--line)}}
+@media(max-width:1000px){.app{grid-template-columns:minmax(250px,34%) minmax(0,1fr)}.side{padding:12px 12px 24px}.vbar button{font-size:13px;padding:3px 8px;min-height:32px}}
+.app.nopanel{grid-template-columns:minmax(0,1fr)}.app.nopanel .side{display:none}
 </style>
 </head>
 <body>
@@ -238,6 +240,7 @@ details.ag summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:14.5px
 <main class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="vbar">
+    <button id="panelBtn" aria-pressed="true" title="Pokaż lub ukryj panel z opcjami">Panel</button>
     <button id="uUndo" title="Cofnij (Ctrl+Z)">Cofnij</button>
     <button id="uRedo" title="Ponów (Ctrl+Y)">Ponów</button>
     <span class="gap"></span>
@@ -457,7 +460,7 @@ const dist=(r1,r2)=>len(sub(pos(r1),pos(r2)));
 function setCam(w,h){const cp=Math.cos(cam.pitch);const e=[cp*Math.sin(cam.yaw),-cp*Math.cos(cam.yaw),Math.sin(cam.pitch)];
   const r=norm(cross([0,0,1],e));B={e,r,u:cross(e,r)};
   let R=S.Rb;VC=S.C;if(net.t>0){const k=netInfo();R=Math.max(S.Rb,k.R);VC=lerp(S.C,k.C,net.t);}
-  sc=cam.zoom*Math.min(w,h)*0.4/R;Dp=R*3.4;}
+  sc=cam.zoom*Math.min(w*0.41,h*0.4)/R;Dp=R*3.4;}
 function P(p,w,h){const q=sub(p,VC);const x=dot(q,B.r),y=dot(q,B.u),z=dot(q,B.e);const f=opt.persp?Dp/(Dp-z):1;return[w/2+x*sc*f,h/2-y*sc*f];}
 function front(fi){const f=S.F[fi];if(!opt.persp)return dot(f.n,B.e)>1e-9;return dot(f.n,sub(add(VC,mul(B.e,Dp)),S.V[f.idx[0]]))>1e-9;}
 function hidden(fa,fb,fr){const c=fa.filter(f=>fb.includes(f));return c.length?!c.some(f=>fr[f]):opt.dash;}
@@ -912,6 +915,7 @@ $('#fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullsc
 $('#shot').onclick=()=>{const w=1800,h=Math.round(1800*Math.max(0.6,Math.min(1.2,H/W))),c=document.createElement('canvas');c.width=w;c.height=h;
   K=w/Math.max(W,600)*0.9;render(c.getContext('2d'),w,h,true);K=1;$('#ovimg').src=c.toDataURL('image/png');blob=null;c.toBlob(b=>{blob=b;});
   $('#ovmsg').textContent='Obraz można też skopiować lub zapisać prawym przyciskiem myszy i wkleić do sprawdzianu.';$('#ov').classList.add('on');draw();};
+$('#panelBtn').onclick=e=>{const a=document.querySelector('.app');const hid=a.classList.toggle('nopanel');e.currentTarget.setAttribute('aria-pressed',!hid);setTimeout(resize,0);};
 $('#closeOv').onclick=()=>$('#ov').classList.remove('on');
 $('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on');};
 $('#copyImg').onclick=()=>{const fail=()=>{$('#ovmsg').textContent='Przeglądarka nie pozwoliła skopiować. Kliknij obraz prawym przyciskiem i wybierz „Kopiuj obraz”.';};
